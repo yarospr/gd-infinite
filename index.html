@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry Rush - Бесконечная игра</title>
+    <meta name="description" content="Бесконечная игра в стиле Geometry Dash">
+    <meta name="theme-color" content="#1FB8CD">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiR2VvbWV0cnkgUnVzaCIsInNob3J0X25hbWUiOiJHZW9SdXNoIiwiZGVzY3JpcHRpb24iOiLQkdC10YHQutC+0L3QtdGH0L3QsNGPINC40LPRgNCwINCyINGB0YLQuNC70LUgR2VvbWV0cnkgRGFzaCIsInN0YXJ0X3VybCI6Ii8iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjMUZCOENEIiwidGhlbWVfY29sb3IiOiIjMUZCOENEIiwiaWNvbnMiOlt7InNyYyI6ImRhdGE6aW1hZ2Uvc3ZnK3htbDtiYXNlNjQsUEhOMlp5QjNhV1IwYUQwaU5USTBJaUJvWldsbmFIUTlJalV5TkNJZ2RtbGxkMEp2ZUQwaU1DQXdJRFV5TkNBMU1qUWlJR1pwYkd3OUlpTXhSa0k0UTBRaVBnbzhjbVZqZENCM2FXUjBhRDBpTlRJMElpQm9aV2xuYUhROUlqVXlOQ0lnWm1sc2JEMGlJekZHUWpoRFJDSWdjSGc5SW1NdU1qVXVNelF3SWlCeWVEMGlNakF1TWpVaUlHWnBiR3c5SWlOaFltWm1abUlpTHo0OEwzTjJaejQ9IiwidHlwZSI6ImltYWdlL3N2Zyt4bWwiLCJzaXplcyI6IjUxMng1MTIifV19">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTI0IiBoZWlnaHQ9IjUyNCIgdmlld0JveD0iMCAwIDUyNCA1MjQiIGZpbGw9IiMxRkI4Q0QiPgo8cmVjdCB3aWR0aD0iNTI0IiBoZWlnaHQ9IjUyNCIgZmlsbD0iIzFGQjhDRCIgcng9IjIwLjI1IiBmaWxsPSIjYWJmZmZmIi8+PC9zdmc+">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Экран ввода ника -->
+    <div id="nickname-screen" class="screen hidden">
+        <div class="screen-content">
+            <h1 class="game-title">Geometry Rush</h1>
+            <div class="nickname-form">
+                <h2>Добро пожаловать!</h2>
+                <p>Введите свой ник для начала игры:</p>
+                <input type="text" id="nickname-input" class="form-control" placeholder="Ваш ник" maxlength="15" autocomplete="off">
+                <button id="save-nickname" class="btn btn--primary btn--lg">Начать игру</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Главное меню -->
+    <div id="main-menu" class="screen hidden">
+        <div class="screen-content">
+            <h1 class="game-title">Geometry Rush</h1>
+            <div class="main-menu-buttons">
+                <button id="play-btn" class="btn btn--primary btn--lg menu-btn">Играть</button>
+                <button id="leaderboard-btn" class="btn btn--secondary btn--lg menu-btn">Лидерборд</button>
+                <button id="shop-btn" class="btn btn--secondary btn--lg menu-btn">Магазин</button>
+                <button id="settings-btn" class="btn btn--secondary btn--lg menu-btn">Настройки</button>
+            </div>
+            <div class="player-info">
+                <div class="player-name">Игрок: <span id="current-player"></span></div>
+                <div class="coins">Монетки: <span id="coin-count">0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Экран игры -->
+    <div id="game-screen" class="screen hidden">
+        <div class="game-ui">
+            <div class="score-display">Очки: <span id="current-score">0</span></div>
+            <button id="pause-btn" class="btn btn--secondary pause-btn">⏸</button>
+        </div>
+        <canvas id="game-canvas" width="800" height="400"></canvas>
+        <div class="mobile-controls">
+            <div id="mobile-jump" class="mobile-jump-btn">Прыжок</div>
+        </div>
+    </div>
+
+    <!-- Экран паузы -->
+    <div id="pause-screen" class="modal hidden">
+        <div class="modal-content">
+            <h2>Пауза</h2>
+            <div class="pause-buttons">
+                <button id="resume-btn" class="btn btn--primary">Продолжить</button>
+                <button id="restart-btn" class="btn btn--secondary">Заново</button>
+                <button id="menu-btn" class="btn btn--outline">В меню</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Экран смерти -->
+    <div id="death-screen" class="modal hidden">
+        <div class="modal-content">
+            <h2>Игра окончена!</h2>
+            <div class="death-score">Ваш результат: <span id="final-score">0</span></div>
+            <div class="death-best">Лучший результат: <span id="best-score">0</span></div>
+            <div class="death-buttons">
+                <button id="death-restart-btn" class="btn btn--primary">Играть снова</button>
+                <button id="death-menu-btn" class="btn btn--secondary">В меню</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Лидерборд -->
+    <div id="leaderboard-screen" class="screen hidden">
+        <div class="screen-content">
+            <h1>Лидерборд</h1>
+            <div class="leaderboard-tabs">
+                <button id="daily-tab" class="tab-btn active">Дневной</button>
+                <button id="global-tab" class="tab-btn">Общий</button>
+            </div>
+            <div class="leaderboard-content">
+                <div id="daily-leaderboard" class="leaderboard-list">
+                    <div class="no-records">Пока нет записей</div>
+                </div>
+                <div id="global-leaderboard" class="leaderboard-list hidden">
+                    <div class="no-records">Пока нет записей</div>
+                </div>
+            </div>
+            <button id="leaderboard-back" class="btn btn--outline back-btn">Назад</button>
+        </div>
+    </div>
+
+    <!-- Магазин -->
+    <div id="shop-screen" class="screen hidden">
+        <div class="screen-content">
+            <h1>Магазин</h1>
+            <div class="shop-coins">Монетки: <span id="shop-coin-count">0</span></div>
+            <div class="shop-tabs">
+                <button id="players-tab" class="tab-btn active">Персонажи</button>
+                <button id="obstacles-tab" class="tab-btn">Препятствия</button>
+            </div>
+            <div class="shop-content">
+                <div id="players-shop" class="shop-grid">
+                    <!-- Товары персонажей -->
+                </div>
+                <div id="obstacles-shop" class="shop-grid hidden">
+                    <!-- Товары препятствий -->
+                </div>
+            </div>
+            <button id="shop-back" class="btn btn--outline back-btn">Назад</button>
+        </div>
+    </div>
+
+    <!-- Настройки -->
+    <div id="settings-screen" class="screen hidden">
+        <div class="screen-content">
+            <h1>Настройки</h1>
+            <div class="settings-form">
+                <div class="form-group">
+                    <label class="form-label">Ваш ник:</label>
+                    <input type="text" id="settings-nickname" class="form-control" maxlength="15">
+                </div>
+                <button id="save-settings" class="btn btn--primary">Сохранить</button>
+                <button id="reset-progress" class="btn btn--outline">Сбросить прогресс</button>
+            </div>
+            <button id="settings-back" class="btn btn--outline back-btn">Назад</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
